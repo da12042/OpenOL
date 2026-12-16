@@ -1,0 +1,30 @@
+diff --git a/src/server.h b/src/server.h
+index 0000000..0000000 100644
+--- a/src/server.h
++++ b/src/server.h
+@@ -90,6 +90,7 @@
+ // ---------------------------------------------------------------------------
+ 
+ #define MAX_CLIENTS     128
++#define MAX_ROOM_PLAYERS 4
+ #define MAX_PACKET      4096
+ #define MAX_LINE        4096
+ #define MAX_ROOMS       64
+diff --git a/src/server.c b/src/server.c
+index 0000000..0000000 100644
+--- a/src/server.c
++++ b/src/server.c
+@@ -892,6 +892,14 @@
+         return;
+     }
+ 
++    // Limit human players per room. The optional headless AI simulator does
++    // not consume one of the four co-op slots. Reconnects are handled above.
++    if (!is_sim && server_room_player_count(s, room_idx) >= MAX_ROOM_PLAYERS) {
++        send_hello_fail(s, addr, result_key, "room full (4 players)");
++        return;
++    }
++
+     if (total_clients(s) >= MAX_CLIENTS) {
+         send_hello_fail(s, addr, result_key, "server full");
+         return;
